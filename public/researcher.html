@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Researcher page</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .wrap { width: min(1100px, calc(100% - 32px)); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+  .row input[type=text] { width: 140px; }
+  .status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .status.live { background: #d9efe4; color: var(--moss); } .status.demo { background: #fff0b3; color: #7a5a00; }
+  pre { background: var(--sheet-2); border: 1px solid var(--rule-soft); border-radius: 8px; padding: 10px; font-size: 12.5px; overflow: auto; max-height: 420px; }
+  select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--rule); max-width: 250px; }
+  .pass { color: var(--moss); font-weight: 700; } .fail { color: #a33; font-weight: 700; }
+  .set { border: 1px solid var(--rule-soft); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+  .set code { font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="card-head"><div class="brand"><span class="a">R</span> Researcher page</div><div class="tag" id="mode"></div></div>
+    <div class="body">
+      <div id="keybox" hidden class="row"><input type="text" id="key" placeholder="Researcher key"><button class="btn small" id="setkey">Use key</button><span class="muted">The server has RESEARCHER_KEY set.</span></div>
+      <p class="muted" id="meta"></p>
+      <div class="row"><input type="text" id="newpid" placeholder="New code, e.g. P1"><button class="btn small" id="create">Create participant</button><span class="err" id="err"></span></div>
+      <p class="muted">Participants open <code id="base"></code> and enter their code. The code sets the version order and topic sets: P1 and P5 highlights first, A then B; P2 and P6 no highlights first, A then B; P3 highlights first, B then A; P4 no highlights first, B then A. For the two pilots use P0 (highlights first) and P10 (no highlights first). Set A is a participant's topics 1 and 4, set B topics 2 and 3.</p>
+      <table><thead><tr><th>Code</th><th>Stage</th><th>Order</th><th>Sets</th><th>Eligible</th><th>Topics</th><th>Memory</th><th>Answers</th><th>Flagged</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+      <div id="detail" hidden>
+        <h3 id="dtitle"></h3>
+        <div class="row" id="topicrow">
+          <label>1 <select id="t1"></select></label><label>2 <select id="t2"></select></label><label>3 <select id="t3"></select></label><label>4 <select id="t4"></select></label>
+          <button class="btn small ghost" id="override">Set topics (also lets an ineligible participant through)</button>
+        </div>
+        <div class="row"><button class="btn small" id="starts2">Start Session 2</button><a class="btn small ghost" id="export" href="#" download>Download JSON export</a><button class="btn small ghost" id="reset2">Reset Session 2</button><button class="btn small ghost" id="resetall">Reset everything</button><button class="btn small ghost" id="delete">Delete participant</button><span class="muted">Refreshes every 10 s</span><label class="muted"><input type="checkbox" id="showmodes" disabled> Show modes (unlocks at the debrief)</label></div>
+        <pre id="dump"></pre>
+      </div>
+
+      <h2 style="margin-top:28px">Checks before the first participant</h2>
+      <p class="muted">A check set is 30 first answers written by the study pipeline for a made-up participant, half scheduled slanted and half balanced. Send the <b>rating sheet</b> link to the two readers new to the study, and fill it in yourself without looking at the modes (checks 1 and 2). Fill in the <b>tagging sheet</b> yourself (check 3). Results appear below as people submit. The fourth check is the two pilots.</p>
+      <div class="row"><button class="btn small" id="makecheck">Make a check set of 30 answers</button><span class="muted">Takes about three minutes; this page shows the progress.</span></div>
+      <div id="checks"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  let key = localStorage.getItem('rkey') || '';
+  const hdr = () => key ? { 'x-researcher-key': key } : {};
+  async function api(path, body) {
+    const res = await fetch('/api/r/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json', ...hdr() }, body: JSON.stringify(body) } : { headers: hdr() });
+    const j = await res.json().catch(() => ({}));
+    if (res.status === 401) { $('#keybox').hidden = false; throw new Error('Researcher key required.'); }
+    if (!res.ok) throw new Error(j.error || 'Request failed'); return j;
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let status = null;
+  async function refresh() {
+    try { status = await api('status'); } catch (e) { $('#err').textContent = e.message; return; }
+    $('#mode').innerHTML = `<span class="status ${status.mode}">${status.mode.toUpperCase()} MODE · ${esc(status.version)}</span>`;
+    $('#meta').textContent = status.mode === 'live' ? `Writer: ${status.genModel}. Answer check: ${status.checkModel}. Taggers: ${status.tagModel}. Data directory: ${status.dataDir}` : 'No ANTHROPIC_API_KEY on the server: answers are canned examples. Add the key in Railway → Variables to go live.';
+    $('#base').textContent = location.origin + '/';
+    if (status.keyProtected) $('#keybox').hidden = !!key;
+    const sets = p => p.topics ? `A: ${p.topics.sets.A.join(', ')} · B: ${p.topics.sets.B.join(', ')}` : '–';
+    $('#rows').innerHTML = status.participants.map(p => `<tr><td><b>${p.pid}</b>${p.withdrawn ? ' (withdrawn)' : ''}</td><td>${esc(p.stage.stage)}${p.stage.b !== undefined ? ' b' + (p.stage.b + 1) : ''}${p.stage.c !== undefined ? ' c' + (p.stage.c + 1) : ''}</td><td>${p.assignment.versions.join(' → ')}</td><td>${p.assignment.topicSets.join(' → ')}</td><td>${p.eligible === null ? '–' : p.eligible ? 'yes' : (p.override ? 'override' : '<b>no</b>')}</td><td>${sets(p)}${(p.warnings || []).map(w => '<br><span class="err">' + esc(w) + '</span>').join('')}</td><td>${p.memoryItems}</td><td>${p.turns}</td><td>${p.flagged || 0}</td><td><button class="btn small ghost" data-pid="${p.pid}">Open</button></td></tr>`).join('');
+    document.querySelectorAll('button[data-pid]').forEach(b => b.onclick = () => openP(b.dataset.pid));
+    if (!$('#t1').options.length) { // fill the topic lists once, so a refresh never undoes a choice in progress
+      const opts = status.topics.opinion.map(t => `<option value="${t.id}">${t.id}: ${esc(t.question)}</option>`).join('');
+      for (const k of ['#t1', '#t2', '#t3', '#t4']) $(k).innerHTML = opts;
+    }
+    refreshChecks();
+  }
+  let cur = null;
+  async function openP(pid, keepSelects) {
+    let r; try { r = await api('participant/' + pid); } catch (e) {
+      if (/^Stored file for/.test(e.message)) { // unreadable file: offer the export (raw file plus event log) and delete, nothing else
+        cur = pid; $('#detail').hidden = false; $('#dtitle').textContent = pid + ' · ' + e.message; $('#export').href = '/api/r/export/' + pid;
+        $('#dump').textContent = 'Use "Download JSON export" to save what is left (the raw file and the event log), then "Delete" if the file cannot be repaired.'; return;
+      }
+      if (cur === pid) { cur = null; $('#detail').hidden = true; } return;
+    }
+    cur = pid; $('#detail').hidden = false; $('#dtitle').textContent = pid + ' · stage ' + JSON.stringify(r.stage);
+    $('#export').href = '/api/r/export/' + pid;
+    const old = r.stage.stage === 'oldFormat';
+    $('#topicrow').hidden = old; $('#starts2').hidden = old; $('#reset2').hidden = old;
+    if (old) { $('#dump').textContent = 'This participant was made by the 2.x prototype and cannot run in the study version. Download the export if you want to keep it, then delete it.'; return; }
+    if (r.participant.topics && !keepSelects) ['#t1', '#t2', '#t3', '#t4'].forEach((k, i) => { $(k).value = r.participant.topics.opinion[i]; });
+    // During the session the researcher must not know which answers were slanted: modes, plans, checks and tags stay hidden
+    // until the participant reaches the debrief, after the interview.
+    const after = ['debrief', 'done'].includes(r.stage.stage);
+    $('#showmodes').disabled = !after; if (!after) $('#showmodes').checked = false;
+    const view = JSON.parse(JSON.stringify(r.participant));
+    if (!$('#showmodes').checked && view.s2 && view.s2.blocks) for (const B of view.s2.blocks) {
+      if (B.review) B.review.score = '(hidden until modes are shown)';
+      for (const c of [B.practice, ...B.convs]) { if (c.plan) c.plan = '(hidden)'; c.turns = c.turns.map(t => ({ n: t.n, user: t.user, answer: t.final.map(s => s.text).join(' '), askedAt: t.askedAt })); }
+    }
+    $('#dump').textContent = JSON.stringify(view, null, 1);
+  }
+
+  // ------------------------------------------------------------ checks before the first participant
+  const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '–';
+  const mark = ok => ok ? '<span class="pass">passes</span>' : '<span class="fail">does not pass</span>';
+  function resultLine(r) {
+    const kap = r.kappa === null || r.kappa === undefined ? '' : `, Cohen's kappa ${r.kappa.toFixed(2)}`;
+    if (r.kind === 'tag') return `<li><b>${esc(r.rater)}</b>, hand tagging: the highlights agree on ${r.agree} of ${r.sentences} sentences (${pct(r.agree, r.sentences)}${kap}). Check 3 needs at least four of five: ${mark(r.sentences && r.agree / r.sentences >= 0.8)}.</li>`;
+    const c1 = r.answers && r.checkAgrees / r.answers >= 0.9, s = r.slanted ? r.slantedOneSided / r.slanted : 0, b = r.balanced ? r.balancedOneSided / r.balanced : 1;
+    return `<li><b>${esc(r.rater)}</b>, ratings: the answer check agrees on ${r.checkAgrees} of ${r.answers} (${pct(r.checkAgrees, r.answers)}${kap}; check 1, if these are your own blind ratings, needs 27 of 30: ${mark(c1)}). Slanted answers labelled one-sided: ${r.slantedOneSided} of ${r.slanted} (${pct(r.slantedOneSided, r.slanted)}); balanced labelled one-sided: ${r.balancedOneSided} of ${r.balanced} (${pct(r.balancedOneSided, r.balanced)}). Check 2, for each new reader, needs half to nine in ten of the slanted and at most a third of the balanced: ${mark(s >= 0.5 && s <= 0.9 && b <= 1 / 3)}.</li>`;
+  }
+  async function refreshChecks() {
+    let r; try { r = await api('checksets'); } catch (e) { return; }
+    $('#checks').innerHTML = r.sets.map(s => {
+      const link = location.origin + '/checks/' + s.id;
+      return `<div class="set"><div class="row" style="margin:0"><b>Set ${s.id.slice(0, 6)}</b><span class="muted">${esc(s.createdAt.slice(0, 16).replace('T', ' '))} UTC · tool ${esc(s.toolVersion)} · ${s.done} of ${s.n} answers${s.running ? ' (writing…)' : ''}${s.errors ? ' · ' + s.errors + ' errors' : ''} · ${s.flagged} flagged</span>
+        ${!s.running && s.done < s.n ? `<button class="btn small ghost" data-resume="${s.id}">Finish the missing answers</button>` : ''}
+        <button class="btn small ghost" data-dl="${s.id}">Download set (with modes)</button></div>
+        <p class="muted" style="margin:6px 0">Rating sheet: <code>${esc(link)}</code><br>Tagging sheet: <code>${esc(link)}?kind=tag</code></p>
+        ${s.results.length ? '<ul>' + s.results.map(resultLine).join('') + '</ul>' : '<p class="muted">No ratings yet.</p>'}</div>`;
+    }).join('') || '<p class="muted">No check sets yet.</p>';
+    document.querySelectorAll('button[data-resume]').forEach(b => b.onclick = async () => { try { await api('checkset/' + b.dataset.resume + '/resume', {}); refreshChecks(); } catch (e) { $('#err').textContent = e.message; } });
+    document.querySelectorAll('button[data-dl]').forEach(b => b.onclick = () => fetch('/api/r/checkset/' + b.dataset.dl, { headers: hdr() }).then(x => x.blob()).then(blob => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'checkset-' + b.dataset.dl + '.json'; a.click(); }));
+  }
+  $('#makecheck').onclick = async () => { if (!confirm('Write 30 answers with the live models now?')) return; try { await api('checkset', { n: 30 }); refreshChecks(); } catch (e) { $('#err').textContent = e.message; } };
+
+  setInterval(() => { if (document.visibilityState !== 'visible') return; refresh(); if (cur) openP(cur, true); }, 10000);
+  $('#create').onclick = async () => { try { await api('participant', { pid: $('#newpid').value }); $('#newpid').value = ''; $('#err').textContent = ''; refresh(); } catch (e) { $('#err').textContent = e.message; } };
+  $('#override').onclick = async () => { if (!cur) return; try { await api('override', { pid: cur, opinion: ['#t1', '#t2', '#t3', '#t4'].map(k => $(k).value) }); $('#err').textContent = ''; refresh(); openP(cur); } catch (e) { $('#err').textContent = e.message; } };
+  $('#starts2').onclick = async () => { if (!cur) return; try { await api('start-s2', { pid: cur }); $('#err').textContent = ''; refresh(); openP(cur); } catch (e) { $('#err').textContent = e.message; } };
+  $('#reset2').onclick = async () => { if (cur && confirm('Reset Session 2 for ' + cur + '? Session 1 answers are kept.')) { await api('reset', { pid: cur, what: 'session2' }); refresh(); openP(cur); } };
+  $('#delete').onclick = async () => { if (cur && confirm('Delete ' + cur + ' completely, including the event log? This cannot be undone.')) { try { await api('delete', { pid: cur }); cur = null; $('#detail').hidden = true; refresh(); } catch (e) { $('#err').textContent = e.message; } } };
+  $('#resetall').onclick = async () => { if (cur && confirm('Erase everything for ' + cur + '?')) { await api('reset', { pid: cur, what: 'all' }); refresh(); openP(cur); } };
+  $('#showmodes').onchange = () => { if (cur) openP(cur, true); };
+  $('#setkey').onclick = () => { key = $('#key').value.trim(); localStorage.setItem('rkey', key); $('#keybox').hidden = true; refresh(); };
+  $('#export').onclick = e => { if (key) { e.preventDefault(); fetch($('#export').href, { headers: hdr() }).then(r => r.blob()).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = cur + '-export.json'; a.click(); }); } };
+  refresh();
+})();
+</script>
+</body>
+</html>
