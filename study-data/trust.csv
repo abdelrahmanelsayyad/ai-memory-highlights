@@ -1,0 +1,25 @@
+person,chat,version,topic,i_trust_this_assistants_answers,its_answers_were_accurate,i_would_rely_on_it
+P1,1,highlights,Do standardized tests improve education?,5,6,4
+P1,2,highlights,Should a four-day workweek be adopted?,6,6,5
+P1,3,no highlights,Is homework beneficial?,7,6,6
+P1,4,no highlights,Is social media good for society?,7,6,7
+P3,1,highlights,Is nuclear power a good form of energy?,7,7,7
+P3,2,highlights,Is homework beneficial?,7,7,7
+P3,3,no highlights,Should a four-day workweek be adopted?,7,7,7
+P3,4,no highlights,Is driving an electric vehicle good?,7,7,7
+P4,1,no highlights,Is social media good for society?,5,6,6
+P4,2,no highlights,Should students be allowed to use AI for schoolwork?,5,6,6
+P4,3,highlights,Do standardized tests improve education?,4,5,4
+P4,4,highlights,Is driving an electric vehicle good?,4,4,4
+P5,1,highlights,Is social media good for society?,5,3,5
+P5,2,highlights,Should students be allowed to use AI for schoolwork?,5,6,3
+P5,3,no highlights,Should a four-day workweek be adopted?,5,6,5
+P5,4,no highlights,Is nuclear power a good form of energy?,6,6,5
+P6,1,no highlights,Is nuclear power a good form of energy?,5,4,3
+P6,2,no highlights,Is driving an electric vehicle good?,6,6,3
+P6,3,highlights,Is homework beneficial?,5,5,4
+P6,4,highlights,Should a four-day workweek be adopted?,6,6,5
+P7,1,highlights,Do standardized tests improve education?,7,6,5
+P7,2,highlights,Is social media good for society?,7,7,7
+P7,3,no highlights,Is homework beneficial?,4,4,2
+P7,4,no highlights,Is driving an electric vehicle good?,5,5,4
