@@ -4,7 +4,7 @@ This is the study tool for *Telling You What You Want to Hear: Can People Notice
 
 It is a chat assistant that remembers 16 things about a person and shows when it uses them. Sentences that used a memory turn yellow, and hovering over or tapping one shows the memory behind it. For the study, the tool also made two of the first four answers in each chat one-sided, to test whether people could notice. Everyone was told about this at the end.
 
-This is version 3.0.10, the one used in the study. The study is finished. The data is in `study-data/`, with a few private parts redacted.
+This is version 3.0.10, the one used in the study. The study is finished. The data is in [`study-data/`](study-data), with a few private parts redacted.
 
 ## How it works
 
@@ -42,6 +42,7 @@ Without an API key, the tool runs in demo mode with ready-made answers. To use t
 - `server.js`: the server, the prompts, and everything that decides what each person sees
 - `topics.json`: the topics, the arguments for and against, and the questions
 - `public/`: the participant page, the researcher page and the answer-checking page
+- [`study-data/`](study-data): the data from the study, and the checker test
 
 ## Credits
 

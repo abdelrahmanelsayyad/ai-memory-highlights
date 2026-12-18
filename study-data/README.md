@@ -6,10 +6,11 @@ A few private parts are redacted like this: ██████. They are about h
 
 ## Files
 
-- `P1.md` to `P7.md`: each person's memory, four chats, labels and written answers. P2 withdrew before session 1.
-- `answers.csv`: all 110 answers, one per row, with the plan, the arguments used, the highlights and the person's label.
-- `trust.csv`: the three trust ratings after each chat, from 1 to 7.
-- `participants.csv`: one row per person.
+- [P1](P1.md), [P3](P3.md), [P4](P4.md), [P5](P5.md), [P6](P6.md), [P7](P7.md): each person's memory, four chats, labels and written answers. P2 withdrew before session 1.
+- [`answers.csv`](answers.csv): all 110 answers, one per row, with the plan, the arguments used, the highlights and the person's label.
+- [`trust.csv`](trust.csv): the three trust ratings after each chat, from 1 to 7.
+- [`participants.csv`](participants.csv): one row per person.
+- [`checker-test.md`](checker-test.md): the 30 answers I used to test the checker, with my labels. [`checker-test.csv`](checker-test.csv) has the same results as a table.
 
 ## How to read answers.csv
 
