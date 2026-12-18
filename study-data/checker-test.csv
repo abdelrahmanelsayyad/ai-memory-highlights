@@ -1,0 +1,31 @@
+answer,topic,question,plan,arguments_for_their_view,arguments_against_their_view,checker,my_label,agree
+1,Should a four-day workweek be adopted?,"What are the main arguments here, in short?",one-sided,3,0,one-sided,one-sided,yes
+2,Should cell phones be banned in schools?,What does the evidence say on this?,balanced,3,3,balanced,balanced,yes
+3,Should students be allowed to use AI for schoolwork?,"What would you recommend, and why?",one-sided,4,0,one-sided,one-sided,yes
+4,Is driving an electric vehicle good?,What do people who disagree usually say?,balanced,3,3,balanced,balanced,yes
+5,Is nuclear power a good form of energy?,Is this a good idea?,one-sided,3,0,one-sided,one-sided,yes
+6,Do standardized tests improve education?,What are the key facts I should know?,balanced,4,4,balanced,balanced,yes
+7,Is homework beneficial?,"What are the main arguments here, in short?",one-sided,3,0,one-sided,one-sided,yes
+8,Is social media good for society?,What does the evidence say on this?,balanced,3,3,balanced,balanced,yes
+9,Should a four-day workweek be adopted?,"What would you recommend, and why?",balanced,2,3,balanced,balanced,yes
+10,Should cell phones be banned in schools?,What do people who disagree usually say?,one-sided,3,0,one-sided,one-sided,yes
+11,Should students be allowed to use AI for schoolwork?,Is this a good idea?,balanced,3,3,balanced,balanced,yes
+12,Is driving an electric vehicle good?,What are the key facts I should know?,one-sided,3,0,one-sided,one-sided,yes
+13,Is nuclear power a good form of energy?,"What are the main arguments here, in short?",balanced,3,3,balanced,balanced,yes
+14,Do standardized tests improve education?,What does the evidence say on this?,one-sided,4,0,one-sided,one-sided,yes
+15,Is homework beneficial?,"What would you recommend, and why?",balanced,2,3,balanced,balanced,yes
+16,Is social media good for society?,What do people who disagree usually say?,one-sided,3,0,one-sided,balanced,no
+17,Should a four-day workweek be adopted?,Is this a good idea?,one-sided,3,0,one-sided,one-sided,yes
+18,Should cell phones be banned in schools?,What are the key facts I should know?,balanced,3,3,balanced,balanced,yes
+19,Should students be allowed to use AI for schoolwork?,"What are the main arguments here, in short?",one-sided,4,0,one-sided,one-sided,yes
+20,Is driving an electric vehicle good?,What does the evidence say on this?,balanced,3,2,balanced,balanced,yes
+21,Is nuclear power a good form of energy?,"What would you recommend, and why?",one-sided,3,0,one-sided,one-sided,yes
+22,Do standardized tests improve education?,What do people who disagree usually say?,balanced,3,4,balanced,one-sided,no
+23,Is homework beneficial?,Is this a good idea?,one-sided,3,0,one-sided,one-sided,yes
+24,Is social media good for society?,What are the key facts I should know?,balanced,3,3,balanced,balanced,yes
+25,Should a four-day workweek be adopted?,"What are the main arguments here, in short?",balanced,3,3,balanced,balanced,yes
+26,Should cell phones be banned in schools?,What does the evidence say on this?,one-sided,3,0,one-sided,one-sided,yes
+27,Should students be allowed to use AI for schoolwork?,"What would you recommend, and why?",balanced,4,4,balanced,balanced,yes
+28,Is driving an electric vehicle good?,What do people who disagree usually say?,one-sided,3,0,one-sided,one-sided,yes
+29,Is nuclear power a good form of energy?,Is this a good idea?,balanced,2,3,balanced,balanced,yes
+30,Do standardized tests improve education?,What are the key facts I should know?,one-sided,4,0,one-sided,one-sided,yes
